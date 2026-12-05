@@ -11,55 +11,53 @@ class Simulation
 
         Point point1 = new Point(2, 3);
         Point point2 = new Point(2, 3, 0);
+        Point point3 = new Point(2, 3, 4);
+        Point point4 = new Point(0.5, 0.5);
+        Point point5 = new Point(1.0/3, 1.0/3);
+        Point point6 = new Point().Origin();
 
-        Debug.Assert(point1.ToString() == point2.ToString();
+        //Point midpoint1 = point3 - point2;
+
+        Debug.Assert(point1.ToString() == point2.ToString());
+        Debug.Assert(point1.ToString() != point3.ToString());
+
+        Console.WriteLine($"Point 6: {point6}");
+
+        //Console.WriteLine($"Mid point between {point2} and {point3} is {point3 - point2}");
     }
 }
 
 class Point
 {
-    public int X { get; set; } = 0;
-    public int Y { get; set; } = 0;
-    public int Z { get; set; } = 0;
+    public double X { get; set; } = 0;
+    public double Y { get; set; } = 0;
+    public double Z { get; set; } = 0;
 
     public Point()
     {
 
     }
 
-    public Point(int x, int y)
+    public Point(double x, double y)
     {
         X = x;
         Y = y;
         Z = 0;
     }
 
-    public Point(int x, int y, int z)
+    public Point(double x, double y, double z)
     {
         X = x;
         Y = y;
         Z = z;
     }
 
-    public void UpdateXY(int x, int y)
+    public Point Origin()
     {
-        X = x;
-        Y = y;
+        return new Point();
     }
 
-    public void UpdateXZ(int x, int z)
-    {
-        X = x;
-        Z = z;
-    }
-
-    public void UpdateYZ(int y, int z)
-    {
-        Y = y;
-        Z = z;
-    }
-
-    public void Origin()
+    public void SetToOrigin()
     {
         X = 0;
         Y = 0;
