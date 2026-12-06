@@ -70,3 +70,14 @@ class Point
     }
 }
 
+class LineSegment
+{
+    public Point InitialPoint {  get; set; } = new Point();
+    public Point TerminalPoint { get; set; } = new Point();
+
+    public LineSegment(Point initialPoint, Point terminalPoint)
+    {
+        InitialPoint = initialPoint;
+        TerminalPoint = terminalPoint;
+    }
+}
