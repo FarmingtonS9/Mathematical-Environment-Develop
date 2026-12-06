@@ -23,7 +23,41 @@ class Simulation
 
         Console.WriteLine($"Point 6: {point6}");
 
-        //Console.WriteLine($"Mid point between {point2} and {point3} is {point3 - point2}");
+        LineSegment lineSegment1 = new LineSegment(point4, point3);
+        LineSegment lineSegment2 = new LineSegment(point1, point5);
+
+        Console.WriteLine($"Line segment: {lineSegment1}");
+
+        ShowGeometry([point1, point2, point3, point4, point5, point6], [lineSegment1, lineSegment2]);
+    }
+
+    static void ShowGeometry(Point[] points, LineSegment[] segments)
+    {
+        var plot = new ScottPlot.Plot();
+        plot.XLabel("X");
+        plot.YLabel("Y");
+        plot.Axes.SquareUnits();
+
+        foreach (LineSegment segment in segments)
+        {
+            Point start = segment.InitialPoint;
+            Point end = segment.TerminalPoint;
+
+            var line = plot.Add.Scatter(new[] { start.X, end.X }, new[] { start.Y, end.Y });
+
+            line.MarkerSize = 0;
+        }
+
+        foreach (Point point in points)
+        {
+            plot.Add.Marker(point.X, point.Y);
+        }
+
+        string path = System.IO.Path.Combine(AppContext.BaseDirectory, "geometry.png");
+        plot.SavePng(path, 800, 600);
+        Console.WriteLine($"Graph saved to {path}");
+
+        using var viewer = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 }
 
@@ -79,5 +113,10 @@ class LineSegment
     {
         InitialPoint = initialPoint;
         TerminalPoint = terminalPoint;
+    }
+
+    public override string ToString()
+    {
+        return $"{InitialPoint}->{TerminalPoint}";
     }
 }
