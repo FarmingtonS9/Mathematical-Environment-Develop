@@ -28,8 +28,9 @@ class Simulation
         LineSegment lineSegment2 = new LineSegment(point1, point5);
 
         Vector lineSegment1_Displacement = lineSegment1.CalcDisplacement();
+        Vector lineSegment1_Displacement_reversed = lineSegment1.CalcReverseDisplacement();
 
-        Console.WriteLine($"Line segment: {lineSegment1}\nLine Segment Displacement: {lineSegment1_Displacement}");
+        Console.WriteLine($"Line segment: {lineSegment1}\nLine Segment Displacement: {lineSegment1_Displacement}\nLine Segment displacment reversed: {lineSegment1_Displacement_reversed}");
 
         ShowGeometry([point1, point2, point3, point4, point5, point6], [lineSegment1, lineSegment2]);
     }
@@ -119,6 +120,10 @@ class Vector
     {
         return $"({X}, {Y}, {Z})";
     }
+
+    public static Vector operator +(Vector operand) => operand;
+
+    public static Vector operator -(Vector operand) => new Vector(-operand.X, -operand.Y, -operand.Z);
 }
 
 class Point
@@ -184,6 +189,11 @@ class LineSegment
         Vector displacement = new Vector(diff_x, diff_y, diff_z);
 
         return displacement;
+    }
+
+    public Vector CalcReverseDisplacement()
+    {
+        return -CalcDisplacement();
     }
 
     public override string ToString()
