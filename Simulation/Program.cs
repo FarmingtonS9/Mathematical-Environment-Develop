@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ScottPlot;
+using System;
 using System.Diagnostics;
 
 namespace Simulation;
@@ -26,38 +27,97 @@ class Simulation
         LineSegment lineSegment1 = new LineSegment(point4, point3);
         LineSegment lineSegment2 = new LineSegment(point1, point5);
 
-        Console.WriteLine($"Line segment: {lineSegment1}");
+        Vector lineSegment1_Displacement = lineSegment1.CalcDisplacement();
+
+        Console.WriteLine($"Line segment: {lineSegment1}\nLine Segment Displacement: {lineSegment1_Displacement}");
 
         ShowGeometry([point1, point2, point3, point4, point5, point6], [lineSegment1, lineSegment2]);
     }
 
     static void ShowGeometry(Point[] points, LineSegment[] segments)
     {
-        var plot = new ScottPlot.Plot();
-        plot.XLabel("X");
-        plot.YLabel("Y");
-        plot.Axes.SquareUnits();
+        var views = new ScottPlot.Multiplot();
+        views.AddPlots(3);
+        views.Layout = new ScottPlot.MultiplotLayouts.Grid(rows: 1, columns: 3);
 
-        foreach (LineSegment segment in segments)
-        {
-            Point start = segment.InitialPoint;
-            Point end = segment.TerminalPoint;
-
-            var line = plot.Add.Scatter(new[] { start.X, end.X }, new[] { start.Y, end.Y });
-
-            line.MarkerSize = 0;
-        }
-
-        foreach (Point point in points)
-        {
-            plot.Add.Marker(point.X, point.Y);
-        }
+        DrawView(views.GetPlot(0), "X", "Y", point => (point.X, point.Y));
+        DrawView(views.GetPlot(1), "X", "Z", point => (point.X, point.Z));
+        DrawView(views.GetPlot(2), "Y", "Z", point => (point.Y, point.Z));
 
         string path = System.IO.Path.Combine(AppContext.BaseDirectory, "geometry.png");
-        plot.SavePng(path, 800, 600);
+        views.SavePng(path, 1500, 500);
         Console.WriteLine($"Graph saved to {path}");
 
         using var viewer = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+
+        void DrawView(
+            ScottPlot.Plot plot, string horizontalAxis, string verticalAxis,
+            Func<Point, (double Horizontal, double Vertical)> project)
+        {
+            plot.Title(horizontalAxis + verticalAxis);
+            plot.XLabel(horizontalAxis);
+            plot.YLabel(verticalAxis);
+            plot.Axes.SquareUnits();
+
+            foreach (LineSegment segment in segments)
+            {
+                var start = project(segment.InitialPoint);
+                var end = project(segment.TerminalPoint);
+                var line = plot.Add.Scatter(
+                    new[] { start.Horizontal, end.Horizontal },
+                    new[] { start.Vertical, end.Vertical });
+                line.MarkerSize = 0;
+            }
+
+            var labelsByPosition = points
+                .Select((point, index) => new { Position = project(point), Name = $"P{index + 1}" })
+                .GroupBy(item => item.Position);
+
+            var labelsPerRow = new Dictionary<double, int>();
+            foreach (var group in labelsByPosition)
+            {
+                var (x, y) = group.Key;
+                string names = string.Join(", ", group.Select(item => item.Name));
+                plot.Add.Marker(x, y).Color = ScottPlot.Colors.Black;
+
+                var label = plot.Add.Text(names, x, y);
+                label.LabelAlignment = ScottPlot.Alignment.MiddleLeft;
+                label.LabelFontSize = 14;
+                label.OffsetX = 8;
+
+                int labelsOnRow = labelsPerRow.GetValueOrDefault(y);
+                label.OffsetY = -18 * labelsOnRow;
+                labelsPerRow[y] = labelsOnRow + 1;
+            }
+
+            plot.Axes.Margins(0.20, 0.15);
+        }
+    }
+}
+
+class Vector
+{
+    public double X { get; set; } = 0;
+    public double Y { get; set; } = 0;
+    public double Z { get; set; } = 0;
+
+    public Vector()
+    {
+        X = 0;
+        Y = 0;
+        Z = 0;
+    }
+
+    public Vector(double x, double y, double z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+
+    public override string ToString()
+    {
+        return $"({X}, {Y}, {Z})";
     }
 }
 
@@ -113,6 +173,17 @@ class LineSegment
     {
         InitialPoint = initialPoint;
         TerminalPoint = terminalPoint;
+    }
+
+    public Vector CalcDisplacement()
+    {
+        double diff_x = TerminalPoint.X - InitialPoint.X;
+        double diff_y = TerminalPoint.Y - InitialPoint.Y;
+        double diff_z = TerminalPoint.Z - InitialPoint.Z;
+
+        Vector displacement = new Vector(diff_x, diff_y, diff_z);
+
+        return displacement;
     }
 
     public override string ToString()
