@@ -32,6 +32,15 @@ class Simulation
 
         Console.WriteLine($"Line segment: {lineSegment1}\nLine Segment Displacement: {lineSegment1_Displacement}\nLine Segment displacment reversed: {lineSegment1_Displacement_reversed}");
 
+        Vector vector1 = point3.CalcVector(point4);
+        double vector1_magnitude = vector1.CalcMagnitude();
+
+        Vector vector1_reversed = point4.CalcVector(point3);
+        double vector1_reversed_magnitude = vector1_reversed.CalcMagnitude();
+
+        Console.WriteLine($"Vector: {vector1}, Magnitude: {vector1_magnitude}");
+        Console.WriteLine($"[Reversed] Vector: {vector1_reversed}, Magnitude: {vector1_reversed_magnitude}");
+        
         ShowGeometry([point1, point2, point3, point4, point5, point6], [lineSegment1, lineSegment2]);
     }
 
@@ -116,6 +125,11 @@ class Vector
         Z = z;
     }
 
+    public double CalcMagnitude()
+    {
+        return Math.Sqrt((X * X) + (Y * Y) + (Z * Z));
+    }
+
     public override string ToString()
     {
         return $"({X}, {Y}, {Z})";
@@ -161,6 +175,15 @@ class Point
         X = 0;
         Y = 0;
         Z = 0;
+    }
+
+    public Vector CalcVector(Point point)
+    {
+        double diff_x = X - point.X;
+        double diff_y = Y - point.Y;
+        double diff_z = Z - point.Z;
+
+        return new Vector(diff_x, diff_y, diff_z);
     }
 
     public override string ToString()
