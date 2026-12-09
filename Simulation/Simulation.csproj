@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Plotly.NET.CSharp" Version="0.13.0" />
     <PackageReference Include="ScottPlot" Version="5.1.59" />
   </ItemGroup>
 

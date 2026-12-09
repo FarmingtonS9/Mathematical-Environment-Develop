@@ -41,10 +41,20 @@ class Simulation
         Console.WriteLine($"Vector: {vector1}, Magnitude: {vector1_magnitude}");
         Console.WriteLine($"[Reversed] Vector: {vector1_reversed}, Magnitude: {vector1_reversed_magnitude}");
         
-        ShowGeometry([point1, point2, point3, point4, point5, point6], [lineSegment1, lineSegment2]);
+        Point[] points = [point1, point2, point3, point4, point5, point6];
+        LineSegment[] segments = [lineSegment1, lineSegment2];
+
+        if (args.Contains("--3d"))
+        {
+            GeometryScene.Show(points, segments, openInBrowser: !args.Contains("--no-open"));
+        }
+        else
+        {
+            ShowGeometry_ScottPlot(points, segments);
+        }
     }
 
-    static void ShowGeometry(Point[] points, LineSegment[] segments)
+    static void ShowGeometry_ScottPlot(Point[] points, LineSegment[] segments)
     {
         var views = new ScottPlot.Multiplot();
         views.AddPlots(3);
