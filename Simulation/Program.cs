@@ -60,9 +60,9 @@ class Simulation
         views.AddPlots(3);
         views.Layout = new ScottPlot.MultiplotLayouts.Grid(rows: 1, columns: 3);
 
-        DrawView(views.GetPlot(0), "X", "Y", point => (point.X, point.Y));
-        DrawView(views.GetPlot(1), "X", "Z", point => (point.X, point.Z));
-        DrawView(views.GetPlot(2), "Y", "Z", point => (point.Y, point.Z));
+        DrawView(views.GetPlot(0), "X", "Y", point => (point.Position.X, point.Position.Y));
+        DrawView(views.GetPlot(1), "X", "Z", point => (point.Position.X, point.Position.Z));
+        DrawView(views.GetPlot(2), "Y", "Z", point => (point.Position.Y, point.Position.Z));
 
         string path = System.IO.Path.Combine(AppContext.BaseDirectory, "geometry.png");
         views.SavePng(path, 1500, 500);
@@ -115,6 +115,42 @@ class Simulation
     }
 }
 
+// Describes the position of the element.
+// Automatically resolves to Cartesian plane. Will determine if other coordinates are better at describing positions of elements.
+class Position
+{
+    public double X { get; set; } = 0;
+    public double Y { get; set; } = 0;
+    public double Z { get; set; } = 0;
+
+    public Position()
+    {
+        X = 0;
+        Y = 0;
+        Z = 0;
+    }
+
+    public Position(double x, double y)
+    {
+        X = x;
+        Y = y;
+        Z = 0;
+    }
+
+    public Position(double x, double y, double z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+
+    public override string ToString()
+    {
+        return $"({X}, {Y}, {Z})";
+    }
+}
+
+// Vectors give a magnitude (size) and direction.
 class Vector
 {
     public double X { get; set; } = 0;
@@ -152,27 +188,21 @@ class Vector
 
 class Point
 {
-    public double X { get; set; } = 0;
-    public double Y { get; set; } = 0;
-    public double Z { get; set; } = 0;
+    public Position Position { get; set; } = new Position();
 
-    public Point()
+    public Point() 
     {
-
+        Position = new Position();
     }
 
     public Point(double x, double y)
     {
-        X = x;
-        Y = y;
-        Z = 0;
+        Position = new Position(x, y);
     }
 
     public Point(double x, double y, double z)
     {
-        X = x;
-        Y = y;
-        Z = z;
+        Position = new Position(x, y, z);
     }
 
     public Point Origin()
@@ -182,23 +212,23 @@ class Point
 
     public void SetToOrigin()
     {
-        X = 0;
-        Y = 0;
-        Z = 0;
+        Position.X = 0;
+        Position.Y = 0;
+        Position.Z = 0;
     }
 
     public Vector CalcVector(Point point)
     {
-        double diff_x = X - point.X;
-        double diff_y = Y - point.Y;
-        double diff_z = Z - point.Z;
+        double diff_x = Position.X - point.Position.X;
+        double diff_y = Position.Y - point.Position.Y;
+        double diff_z = Position.Z - point.Position.Z;
 
         return new Vector(diff_x, diff_y, diff_z);
     }
 
     public override string ToString()
     {
-        return $"(X: {X}, Y: {Y}, Z: {Z})";
+        return $"(X: {Position.X}, Y: {Position.Y}, Z: {Position.Z})";
     }
 }
 
@@ -215,9 +245,9 @@ class LineSegment
 
     public Vector CalcDisplacement()
     {
-        double diff_x = TerminalPoint.X - InitialPoint.X;
-        double diff_y = TerminalPoint.Y - InitialPoint.Y;
-        double diff_z = TerminalPoint.Z - InitialPoint.Z;
+        double diff_x = TerminalPoint.Position.X - InitialPoint.Position.X;
+        double diff_y = TerminalPoint.Position.Y - InitialPoint.Position.Y;
+        double diff_z = TerminalPoint.Position.Z - InitialPoint.Position.Z;
 
         Vector displacement = new Vector(diff_x, diff_y, diff_z);
 

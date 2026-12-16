@@ -10,7 +10,7 @@ static class GeometryScene
     public static void Show(Point[] points, LineSegment[] segments, bool openInBrowser)
     {
         var markers = points
-            .Select((point, index) => new { Position = (point.X, point.Y, point.Z), Name = $"P{index + 1}" })
+            .Select((point, index) => new { Position = (point.Position.X, point.Position.Y, point.Position.Z), Name = $"P{index + 1}" })
             .GroupBy(point => point.Position)
             .Select(group => new { Position = group.Key, Label = string.Join(", ", group.Select(point => point.Name)) })
             .ToArray();
@@ -30,9 +30,9 @@ static class GeometryScene
             Point start = segments[i].InitialPoint;
             Point end = segments[i].TerminalPoint;
             traces.Add(Chart.Line3D<double, double, double, string>(
-                new[] { start.X, end.X },
-                new[] { start.Y, end.Y },
-                new[] { start.Z, end.Z },
+                new[] { start.Position.X, end.Position.X },
+                new[] { start.Position.Y, end.Position.Y },
+                new[] { start.Position.Z, end.Position.Z },
                 Name: $"Segment {i + 1}",
                 LineWidth: 5.0));
         }
